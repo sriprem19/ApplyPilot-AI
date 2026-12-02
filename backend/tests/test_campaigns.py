@@ -2,6 +2,8 @@
 
 from httpx import AsyncClient
 
+from app.core.constants import IMMUTABLE_EMAIL_SUBJECT
+
 
 SAMPLE_PDF = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n"
 
@@ -57,7 +59,7 @@ async def test_campaign_prepare_preview_and_approve(client: AsyncClient) -> None
     preview_resp = await client.get(f"/api/v1/campaigns/{camp['id']}/preview", headers=headers)
     assert preview_resp.status_code == 200
     preview = preview_resp.json()
-    assert preview["subject"] == "Application for Unpaid IT Internship – 2027 B.Tech Student"
+    assert preview["subject"] == IMMUTABLE_EMAIL_SUBJECT
     assert "Dear Hiring Team," in preview["body"]
     assert preview["resume"]["filename"] == "Prem_Resume.pdf"
     assert preview["recipients"][0]["delivery_status"] == "pending_approval"
