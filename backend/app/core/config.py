@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         env_file=_BACKEND_ENV_FILE,
         env_file_encoding="utf-8",
         case_sensitive=True,
+        str_strip_whitespace=True,
         extra="ignore",
     )
 
@@ -107,8 +108,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Parse comma-separated CORS origins into a clean list."""
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        """Parse comma-separated CORS origins into a clean list without trailing slashes."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
     @property
     def is_gmail_configured(self) -> bool:
